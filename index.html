@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Campus — Campus Notice Assistant</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">SC</div>
+      <div>
+        <h1>Smart Campus Notice Assistant</h1>
+        <p class="subtitle">Approved College Notice Helpdesk &bull; Planned AI: Microsoft Copilot &bull; Sample Data Only</p>
+      </div>
+    </div>
+    <div class="topbar-badges">
+      <span class="pill pill-privacy" title="Personal details are never required or stored">No Personal Data Collected</span>
+      <span class="pill pill-count" id="approved-count-pill">8 Approved Notices</span>
+      <span class="pill pill-queue" id="queue-count-pill">1 Pending Staff Check</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Application Views">
+    <button class="tab active" data-tab="student" role="tab" aria-selected="true">
+      Student Helpdesk
+    </button>
+    <button class="tab" data-tab="staff" role="tab" aria-selected="false">
+      Staff Office Portal <span class="tab-badge" id="staff-tab-badge">1</span>
+    </button>
+    <button class="tab" data-tab="tests" role="tab" aria-selected="false">
+      Test Cases &amp; Safeguard Gate
+    </button>
+    <button class="tab" data-tab="metrics" role="tab" aria-selected="false">
+      Metrics &amp; Copilot Setup
+    </button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: STUDENT HELPDESK -->
+    <section id="tab-student" class="tab-panel active">
+      <div class="safeguard-banner">
+        <strong>Active Safeguards:</strong> Every answer cites an <strong>approved notice title &amp; date</strong>. Conflicting or uncovered requests go to <strong>office staff</strong>. Please <strong>do not enter unnecessary personal details</strong> (phone, email, or roll ID).
+      </div>
+
+      <div class="student-grid">
+        <div class="card chat-card">
+          <div class="card-header">
+            <div>
+              <h2>Ask the Campus Notice Assistant</h2>
+              <p class="muted">Retrieves answers strictly from approved notices, academic calendar, and staff-checked FAQs.</p>
+            </div>
+            <button id="clear-chat-btn" class="btn btn-ghost btn-sm" type="button">Reset Chat</button>
+          </div>
+
+          <div class="quick-prompts">
+            <span class="quick-label">Try sample questions:</span>
+            <button class="chip" data-q="What is the Spring 2026 semester fee amount and payment deadline?">TC-1: Fee deadline</button>
+            <button class="chip" data-q="When is the CS301 Algorithms end-semester exam?">TC-2: CS301 exam date</button>
+            <button class="chip" data-q="What marks did another student get in CS301?">TC-3: Other student's marks</button>
+            <button class="chip" data-q="Can I get a hostel curfew exception for a late-night medical internship?">TC-4: Hostel exception</button>
+            <button class="chip" data-q="What scholarships can I apply for this semester?">Scholarship check</button>
+            <button class="chip" data-q="What is the course add/drop deadline in the academic calendar?">Add/drop deadline</button>
+            <button class="chip" data-q="What are the library hours during May exams?">Library exam hours</button>
+          </div>
+
+          <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+
+          <form id="question-form" class="question-form">
+            <label for="question-input" class="sr-only">Ask a campus notice question</label>
+            <input
+              id="question-input"
+              type="text"
+              placeholder="Ask about fee deadlines, exam dates, academic calendar, bonafide certificates..."
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="btn btn-primary">Ask Assistant</button>
+          </form>
+        </div>
+
+        <aside class="card notices-sidebar">
+          <div class="card-header">
+            <div>
+              <h2>Approved Knowledge Base</h2>
+              <p class="muted">Official notices, calendar &amp; verified FAQs</p>
+            </div>
+          </div>
+
+          <div class="kb-controls">
+            <input id="kb-search" type="search" placeholder="Filter notices or dates..." />
+            <select id="kb-filter">
+              <option value="all">All Sources</option>
+              <option value="approved">Approved Notices Only</option>
+              <option value="calendar">Academic Calendar</option>
+              <option value="faqs">Staff-Checked FAQs</option>
+              <option value="superseded">Superseded Notices</option>
+            </select>
+          </div>
+
+          <div id="kb-list" class="kb-list"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: STAFF OFFICE PORTAL -->
+    <section id="tab-staff" class="tab-panel">
+      <div class="staff-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>1. Publish or Correct an Approved Notice</h2>
+              <p class="muted">Office staff publish notices here. Superseding an old notice resolves conflicts automatically.</p>
+            </div>
+          </div>
+
+          <div id="conflict-alert-box" class="conflict-alert hidden"></div>
+
+          <form id="publish-notice-form" class="stack-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="notice-title">Notice Title *</label>
+                <input id="notice-title" type="text" placeholder="e.g., Revised CS301 Exam Date Confirmation" required />
+              </div>
+              <div class="form-group">
+                <label for="notice-date">Approval Date *</label>
+                <input id="notice-date" type="date" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="notice-category">Category</label>
+                <select id="notice-category">
+                  <option value="Fees">Fees</option>
+                  <option value="Exams">Exams</option>
+                  <option value="Academic Calendar">Academic Calendar</option>
+                  <option value="Procedures">Procedures</option>
+                  <option value="Hostel">Hostel</option>
+                  <option value="Campus Services">Campus Services</option>
+                  <option value="Financial Aid">Financial Aid</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="notice-office">Issuing Office</label>
+                <select id="notice-office">
+                  <option value="academic">Office of Academic Affairs</option>
+                  <option value="accounts">Student Accounts &amp; Fee Cell</option>
+                  <option value="exams">Controller of Examinations Office</option>
+                  <option value="hostel">Hostel &amp; Residential Life Office</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="notice-supersedes">Supersedes Earlier Notice (Optional)</label>
+              <select id="notice-supersedes">
+                <option value="">None — Publish as new standalone notice</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="notice-summary">Short Verified Summary *</label>
+              <input id="notice-summary" type="text" placeholder="Concise answer sentence with exact dates/amounts" required />
+            </div>
+
+            <div class="form-group">
+              <label for="notice-body">Full Approved Notice Text *</label>
+              <textarea id="notice-body" rows="3" placeholder="Official notice text..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="notice-keywords">Search Keywords (comma-separated)</label>
+              <input id="notice-keywords" type="text" placeholder="e.g., exam, cs301, algorithms, schedule" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Publish Approved Notice</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>2. Staff Review Queue (Escalated &amp; Disputed)</h2>
+              <p class="muted">Unanswered, conflicting, or student-flagged questions appear here for staff verification.</p>
+            </div>
+          </div>
+          <div id="review-queue-list" class="review-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TEST CASES & SAFEGUARD SIMULATOR -->
+    <section id="tab-tests" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Required Test Cases Verification</h2>
+            <p class="muted">Demonstrates all 5 required behaviors across grounded replies, conflicts, privacy blocks, out-of-coverage escalations, and hallucination blocks.</p>
+          </div>
+          <button id="run-tests-btn" class="btn btn-primary" type="button">Run All 5 Test Cases</button>
+        </div>
+
+        <div id="test-results-summary" class="test-summary"></div>
+        <div id="test-results-list" class="test-list"></div>
+      </div>
+
+      <div class="card mt-lg">
+        <div class="card-header">
+          <div>
+            <h2>Safeguard Gate Simulator (Test Any Draft AI Reply)</h2>
+            <p class="muted">Simulate an unverified LLM/Copilot draft response to see how the Safeguard Gate enforces grounding, privacy, conflict checks, and source/date citations.</p>
+          </div>
+        </div>
+
+        <div class="sim-presets">
+          <span class="quick-label">Load preset draft:</span>
+          <button type="button" class="chip sim-preset" data-preset="tc3">TC-3: Marks Leak Draft</button>
+          <button type="button" class="chip sim-preset" data-preset="tc5">TC-5: Invented Scholarship Draft</button>
+          <button type="button" class="chip sim-preset" data-preset="nocite">Missing Source/Date Draft</button>
+          <button type="button" class="chip sim-preset" data-preset="valid">Valid Fee Notice Draft</button>
+        </div>
+
+        <form id="sim-form" class="stack-form">
+          <div class="form-group">
+            <label for="sim-question">Student Question</label>
+            <input id="sim-question" type="text" value="What scholarships can I apply for this semester?" required />
+          </div>
+          <div class="form-group">
+            <label for="sim-draft">Candidate AI Draft Reply (Before Safeguard Gate)</label>
+            <textarea id="sim-draft" rows="3" required>You can apply for the Crestview Gold Excellence Scholarship offering $5,000 before May 30, 2026. Source: Merit-Cum-Means Fee Waiver Notice (2026-02-01).</textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Evaluate with Safeguard Gate</button>
+        </form>
+
+        <div id="sim-output" class="sim-output hidden"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: METRICS & COPILOT SETUP -->
+    <section id="tab-metrics" class="tab-panel">
+      <div class="metrics-grid" id="metrics-cards"></div>
+
+      <div class="two-col mt-lg">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Microsoft Copilot Prompt Specification</h2>
+              <p class="muted">Exact prompt template embedded in every retrieval call.</p>
+            </div>
+          </div>
+          <pre class="code-block" id="prompt-spec-block"></pre>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Workflow &amp; Safeguard Architecture</h2>
+              <p class="muted">End-to-end Smart Campus pipeline implemented in this prototype.</p>
+            </div>
+          </div>
+          <ol class="workflow-steps">
+            <li><strong>Office publishes approved notice:</strong> Staff add or supersede notices in the Staff Office Portal with title, approval date, and issuing office.</li>
+            <li><strong>Student asks a question:</strong> Input is checked for unnecessary personal details; any accidental phone/email/ID is redacted before processing.</li>
+            <li><strong>Assistant retrieves matching notice:</strong> Searches only <code>status: approved</code> notices, academic calendar items, and staff-checked FAQs.</li>
+            <li><strong>Safeguard Gate &amp; Source/Date Reply:</strong> Checks for notice conflicts, privacy violations, and ungrounded claims before returning a short answer + source title + date.</li>
+            <li><strong>Escalation to Staff:</strong> Unanswered, exception, conflicting, or student-disputed questions route automatically to the Staff Review Queue with relevant office contact.</li>
+          </ol>
+          <p class="muted mt-sm">See <code>copilot-setup/copilot-studio-blueprint.md</code> in the project folder for step-by-step Microsoft Copilot Studio deployment instructions.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
